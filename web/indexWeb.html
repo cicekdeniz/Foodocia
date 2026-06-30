@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Foodocia — Kapadokya'nın Lezzet Rehberi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --coral: #E8473F;
+      --coral-light: #FF6B5B;
+      --coral-soft: #FFF0EE;
+      --peach: #FFAB91;
+      --dark: #1A0A08;
+      --dark2: #3D1208;
+      --muted: #9C7B75;
+      --cream: #FFF8F5;
+      --border: #FFE0D8;
+      --green: #2D9B6F;
+      --white: #FFFFFF;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 18px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(26,8,5,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: all 0.3s;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; }
+    .nav-logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--coral), var(--coral-light));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      box-shadow: 0 4px 14px rgba(232,71,63,0.5);
+    }
+    .nav-logo h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; color: white; font-weight: 700;
+    }
+    .nav-logo h1 span { color: var(--peach); }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a {
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      font-size: 14px; font-weight: 500; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: white; }
+    .nav-cta {
+      padding: 10px 22px;
+      background: linear-gradient(135deg, var(--coral), var(--coral-light));
+      color: white; border: none; border-radius: 12px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      box-shadow: 0 4px 14px rgba(232,71,63,0.4);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(232,71,63,0.5); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #1A0805 0%, #3D1208 40%, #6B1E10 70%, #E8473F 100%);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+      padding: 120px 48px 80px;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(232,71,63,0.25) 0%, transparent 70%);
+    }
+    .hero::after {
+      content: '';
+      position: absolute; bottom: -2px; left: 0; right: 0;
+      height: 80px;
+      background: linear-gradient(to top, var(--cream), transparent);
+    }
+    /* Floating circles */
+    .hero-circle {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+      animation: float 6s ease-in-out infinite;
+    }
+    .hero-circle:nth-child(1) { width: 400px; height: 400px; top: -100px; right: -100px; animation-delay: 0s; }
+    .hero-circle:nth-child(2) { width: 250px; height: 250px; bottom: 100px; left: -80px; animation-delay: 2s; }
+    .hero-circle:nth-child(3) { width: 150px; height: 150px; top: 200px; left: 15%; animation-delay: 4s; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .hero-content {
+      max-width: 1200px; width: 100%; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+      align-items: center; position: relative; z-index: 1;
+    }
+    .hero-text { animation: fadeUp 0.8s ease both; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 8px 16px; border-radius: 30px;
+      color: var(--peach); font-size: 12px; font-weight: 600;
+      margin-bottom: 24px; backdrop-filter: blur(10px);
+      letter-spacing: 0.5px;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(40px, 5vw, 64px);
+      line-height: 1.1; color: white; font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .hero-title em { color: var(--peach); font-style: italic; }
+    .hero-desc {
+      font-size: 17px; color: rgba(255,255,255,0.7);
+      line-height: 1.7; margin-bottom: 36px; max-width: 460px;
+    }
+    .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn-store {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 22px;
+      background: white; color: var(--dark);
+      border-radius: 14px; text-decoration: none;
+      font-weight: 600; font-size: 13px;
+      transition: all 0.2s;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .btn-store:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+    .btn-store-icon { font-size: 24px; }
+    .btn-store-text { display: flex; flex-direction: column; }
+    .btn-store-sub { font-size: 10px; color: var(--muted); font-weight: 400; }
+    .btn-store-name { font-size: 14px; font-weight: 700; color: var(--dark); }
+
+    /* Phone mockup */
+    .hero-phone {
+      display: flex; justify-content: center; align-items: center;
+      animation: fadeUp 0.8s ease 0.3s both;
+    }
+    .phone-wrap {
+      position: relative; width: 280px;
+    }
+    .phone-outer {
+      width: 280px; height: 560px;
+      background: linear-gradient(135deg, #2A1208, #1A0805);
+      border-radius: 44px;
+      border: 2px solid rgba(255,255,255,0.12);
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05), inset 0 1px 0 rgba(255,255,255,0.1);
+      overflow: hidden; position: relative;
+    }
+    .phone-notch {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 100px; height: 28px;
+      background: #1A0805;
+      border-radius: 0 0 18px 18px; z-index: 10;
+    }
+    .phone-screen {
+      width: 100%; height: 100%;
+      background: linear-gradient(160deg, #1A0805 0%, #3D1208 50%, var(--coral) 100%);
+      display: flex; flex-direction: column;
+      padding: 40px 16px 20px;
+    }
+    .phone-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .phone-logo {
+      font-family: 'Playfair Display', serif;
+      color: white; font-size: 16px; font-weight: 700;
+    }
+    .phone-logo span { color: var(--peach); }
+    .phone-search {
+      background: rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 10px 12px;
+      color: rgba(255,255,255,0.6); font-size: 11px;
+      margin-bottom: 16px;
+    }
+    .phone-card {
+      background: white; border-radius: 16px;
+      overflow: hidden; margin-bottom: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .phone-card-img {
+      height: 90px;
+      background: linear-gradient(135deg, var(--coral), var(--peach));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+    }
+    .phone-card-body { padding: 10px 12px; }
+    .phone-card-name { font-size: 12px; font-weight: 700; color: var(--dark); margin-bottom: 2px; }
+    .phone-card-sub { font-size: 10px; color: var(--muted); }
+    .phone-card2 .phone-card-img { background: linear-gradient(135deg, #2D9B6F, #4ADE80); }
+    /* Floating badge on phone */
+    .phone-float {
+      position: absolute; top: 80px; right: -30px;
+      background: white; border-radius: 14px; padding: 10px 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      animation: floatBadge 3s ease-in-out infinite;
+    }
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    .phone-float-icon { font-size: 20px; }
+    .phone-float-text { font-size: 10px; font-weight: 700; color: var(--dark); }
+    .phone-float2 {
+      position: absolute; bottom: 120px; left: -40px;
+      background: var(--dark); border-radius: 14px; padding: 10px 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      animation: floatBadge 3s ease-in-out infinite 1.5s;
+    }
+    .phone-float2-text { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.8); }
+    .phone-float2-val { font-size: 16px; font-weight: 800; color: var(--peach); }
+
+    /* ── STATS ── */
+    .stats {
+      padding: 60px 48px;
+      background: var(--cream);
+    }
+    .stats-inner {
+      max-width: 1000px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+    }
+    .stat-card {
+      background: white; border-radius: 20px; padding: 32px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(232,71,63,0.06);
+      text-align: center; position: relative; overflow: hidden;
+      transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-4px); }
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--coral), var(--peach));
+    }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 52px; font-weight: 700; color: var(--coral);
+      line-height: 1; margin-bottom: 8px;
+    }
+    .stat-label { font-size: 14px; color: var(--muted); font-weight: 500; }
+
+    /* ── FEATURES ── */
+    .features {
+      padding: 100px 48px;
+      background: white;
+    }
+    .section-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--coral);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 4vw, 48px); font-weight: 700;
+      color: var(--dark); line-height: 1.2; margin-bottom: 16px;
+    }
+    .section-desc { font-size: 16px; color: var(--muted); max-width: 500px; line-height: 1.7; }
+    .features-grid {
+      max-width: 1200px; margin: 60px auto 0;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+    .feature-card {
+      background: var(--cream); border-radius: 24px; padding: 32px;
+      border: 1px solid var(--border);
+      transition: all 0.3s; position: relative; overflow: hidden;
+    }
+    .feature-card:hover {
+      background: white;
+      box-shadow: 0 16px 40px rgba(232,71,63,0.12);
+      transform: translateY(-4px);
+    }
+    .feature-icon {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--coral), var(--coral-light));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(232,71,63,0.3);
+    }
+    .feature-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--dark); margin-bottom: 10px; }
+    .feature-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* ── HOW IT WORKS ── */
+    .how {
+      padding: 100px 48px;
+      background: linear-gradient(160deg, #1A0805 0%, #3D1208 60%, #6B1E10 100%);
+      position: relative; overflow: hidden;
+    }
+    .how::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 80% 50%, rgba(232,71,63,0.2) 0%, transparent 70%);
+    }
+    .how-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+    .how-header { margin-bottom: 60px; }
+    .how-header .section-label { color: var(--peach); }
+    .how-header .section-title { color: white; }
+    .how-header .section-desc { color: rgba(255,255,255,0.6); }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    .step {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px; padding: 28px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s;
+    }
+    .step:hover { background: rgba(255,255,255,0.1); transform: translateY(-4px); }
+    .step-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 48px; font-weight: 700; color: var(--coral);
+      line-height: 1; margin-bottom: 16px; opacity: 0.8;
+    }
+    .step-title { font-size: 16px; font-weight: 700; color: white; margin-bottom: 8px; }
+    .step-desc { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.6; }
+
+    /* ── TESTIMONIAL ── */
+    .testimonial {
+      padding: 100px 48px;
+      background: var(--cream);
+    }
+    .testimonial-inner { max-width: 1200px; margin: 0 auto; }
+    .testimonial-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 60px; }
+    .t-card {
+      background: white; border-radius: 24px; padding: 28px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(232,71,63,0.06);
+      transition: transform 0.2s;
+    }
+    .t-card:hover { transform: translateY(-4px); }
+    .t-stars { color: #F59E0B; font-size: 14px; margin-bottom: 14px; }
+    .t-text { font-size: 15px; color: var(--dark); line-height: 1.6; margin-bottom: 20px; font-style: italic; }
+    .t-author { display: flex; align-items: center; gap: 10px; }
+    .t-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--coral), var(--peach));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: white; font-weight: 700;
+    }
+    .t-name { font-size: 13px; font-weight: 700; color: var(--dark); }
+    .t-loc { font-size: 11px; color: var(--muted); }
+
+    /* ── CTA ── */
+    .cta {
+      padding: 100px 48px;
+      background: linear-gradient(135deg, var(--coral), #C0392B);
+      position: relative; overflow: hidden; text-align: center;
+    }
+    .cta::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 80% at 50% 0%, rgba(255,255,255,0.12) 0%, transparent 70%);
+    }
+    .cta-inner { max-width: 700px; margin: 0 auto; position: relative; z-index: 1; }
+    .cta-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 4vw, 52px); font-weight: 700;
+      color: white; margin-bottom: 16px; line-height: 1.2;
+    }
+    .cta-desc { font-size: 17px; color: rgba(255,255,255,0.8); margin-bottom: 40px; line-height: 1.6; }
+    .cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .cta-btn-store {
+      display: flex; align-items: center; gap: 10px;
+      padding: 16px 26px; border-radius: 16px;
+      text-decoration: none; font-weight: 700; font-size: 14px;
+      transition: all 0.2s;
+    }
+    .cta-btn-dark {
+      background: rgba(0,0,0,0.3);
+      border: 2px solid rgba(255,255,255,0.3);
+      color: white;
+      backdrop-filter: blur(10px);
+    }
+    .cta-btn-dark:hover { background: rgba(0,0,0,0.5); transform: translateY(-2px); }
+    .cta-btn-white {
+      background: white; color: var(--coral);
+    }
+    .cta-btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+    .cta-btn-icon { font-size: 26px; }
+    .cta-btn-sub { font-size: 10px; opacity: 0.7; font-weight: 400; display: block; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      padding: 60px 48px 32px;
+    }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 48px; }
+    .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .footer-logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--coral), var(--coral-light));
+      border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .footer-logo h3 { font-family: 'Playfair Display', serif; color: white; font-size: 22px; }
+    .footer-logo h3 span { color: var(--peach); }
+    .footer-tagline { font-size: 13px; color: rgba(255,255,255,0.4); max-width: 220px; line-height: 1.6; }
+    .footer-links h4 { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+    .footer-links a { display: block; color: rgba(255,255,255,0.6); text-decoration: none; font-size: 14px; margin-bottom: 10px; transition: color 0.2s; }
+    .footer-links a:hover { color: white; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 24px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-bottom p { font-size: 12px; color: rgba(255,255,255,0.3); }
+    .footer-bottom-links { display: flex; gap: 24px; }
+    .footer-bottom-links a { font-size: 12px; color: rgba(255,255,255,0.3); text-decoration: none; }
+    .footer-location {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.06); border-radius: 20px;
+      padding: 6px 12px; font-size: 12px; color: rgba(255,255,255,0.5);
+      margin-top: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .hero { padding: 100px 24px 60px; }
+      .hero-content { grid-template-columns: 1fr; gap: 48px; text-align: center; }
+      .hero-desc { margin: 0 auto 36px; }
+      .hero-buttons { justify-content: center; }
+      .hero-phone { order: -1; }
+      .phone-float, .phone-float2 { display: none; }
+      .stats { padding: 48px 24px; }
+      .stats-inner { grid-template-columns: 1fr; gap: 16px; }
+      .features { padding: 60px 24px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .how { padding: 60px 24px; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .testimonial { padding: 60px 24px; }
+      .testimonial-grid { grid-template-columns: 1fr; }
+      .cta { padding: 60px 24px; }
+      footer { padding: 48px 24px 24px; }
+      .footer-top { flex-direction: column; gap: 32px; }
+      .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">🍽️</div>
+    <h1><span>food</span>ocia</h1>
+  </div>
+  <div class="nav-links">
+    <a href="#features">Özellikler</a>
+    <a href="#how">Nasıl Çalışır</a>
+    <a href="#reviews">Yorumlar</a>
+    <a href="#download">İndir</a>
+  </div>
+  <a href="#download" class="nav-cta">Ücretsiz İndir</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-circle"></div>
+  <div class="hero-circle"></div>
+  <div class="hero-circle"></div>
+
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-badge">📍 Kapadokya'nın #1 Restoran Uygulaması</div>
+      <h2 class="hero-title">
+        Kapadokya'nın <em>en iyi</em> lezzetlerini keşfet
+      </h2>
+      <p class="hero-desc">
+        Göreme'den Ürgüp'e, Avanos'tan Mustafapaşa'ya — Kapadokya'nın tüm restoranlarını tek uygulamada bulun. Son şans fırsatıyla uygun ve pratik yemekle buluş, rezervasyon yap, menüleri gör, yorumları oku.
+      </p>
+      <div class="hero-buttons" id="download">
+        <a href="#" class="btn-store">
+          <span class="btn-store-icon">🍎</span>
+          <span class="btn-store-text">
+            <span class="btn-store-sub">App Store'dan İndir</span>
+            <span class="btn-store-name">iOS için</span>
+          </span>
+        </a>
+        <a href="#" class="btn-store">
+          <span class="btn-store-icon">🤖</span>
+          <span class="btn-store-text">
+            <span class="btn-store-sub">Google Play'den İndir</span>
+            <span class="btn-store-name">Android için</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-phone">
+      <div class="phone-wrap">
+        <div class="phone-float">
+          <div class="phone-float-icon">⭐</div>
+          <div class="phone-float-text">4.8 Puan</div>
+        </div>
+        <div class="phone-float2">
+          <div class="phone-float2-val">500+</div>
+          <div class="phone-float2-text">Aktif Kullanıcı</div>
+        </div>
+        <div class="phone-outer">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="phone-header">
+              <div class="phone-logo"><span>food</span>ocia</div>
+              <div style="font-size:18px">🔔</div>
+            </div>
+            <div class="phone-search">🔍 Restoran veya mutfak ara...</div>
+            <div class="phone-card">
+              <div class="phone-card-img">🏺</div>
+              <div class="phone-card-body">
+                <div class="phone-card-name">Kapadokya Sofrası</div>
+                <div class="phone-card-sub">⭐ 4.8 · Türk Mutfağı · 650m</div>
+              </div>
+            </div>
+            <div class="phone-card phone-card2">
+              <div class="phone-card-img">🌿</div>
+              <div class="phone-card-body">
+                <div class="phone-card-name">Peri Bahçesi Cafe</div>
+                <div class="phone-card-sub">⭐ 4.6 · Kahvaltı · 1.2km</div>
+              </div>
+            </div>
+            <div style="margin-top:12px;background:rgba(255,255,255,0.08);border-radius:12px;padding:10px 12px;">
+              <div style="font-size:10px;color:rgba(255,255,255,0.6)">🍀 Son Şans Fırsatı</div>
+              <div style="font-size:12px;color:white;font-weight:600;margin-top:4px">Testi Kebabı — <s style="opacity:0.5">120₺</s> <span style="color:#FFAB91">60₺</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="stats-inner">
+    <div class="stat-card">
+      <div class="stat-num">50+</div>
+      <div class="stat-label">Kayıtlı Restoran</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">500+</div>
+      <div class="stat-label">Mutlu Kullanıcı</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Dil Desteği</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="section-label">Neden Foodocia?</div>
+    <h2 class="section-title">Her şey parmağının ucunda</h2>
+    <p class="section-desc">Kapadokya'ya gelen her ziyaretçi için tasarlandı. Yabancı turistlerden yerli gezginlere kadar herkese hitap eder.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🗺️</div>
+      <div class="feature-title">Interaktif Harita</div>
+      <p class="feature-desc">Kapadokya'daki tüm restoranları harita üzerinde gör. Sana en yakın lezzeti anında bul.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📅</div>
+      <div class="feature-title">Kolay Rezervasyon</div>
+      <p class="feature-desc">Birkaç dokunuşla masa rezervasyonu yap. Tarih, saat ve kişi sayısını seç, hepsi bu kadar.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🍀</div>
+      <div class="feature-title">Son Şans Fırsatları</div>
+      <p class="feature-desc">Günün sonunda büyük indirimlerle yemek fırsatları. Hem lezzetli hem ekonomik.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <div class="feature-title">AI Yemek Asistanı</div>
+      <p class="feature-desc">Gemini AI destekli chatbot ile ne yiyeceğine karar veremiyorsan sana önerilerde bulunur.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌍</div>
+      <div class="feature-title">6 Dil Desteği</div>
+      <p class="feature-desc">Türkçe, İngilizce, Korece, Çince, Japonca ve İspanyolca. Dünya turisti ağırlayın!</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⭐</div>
+      <div class="feature-title">Gerçek Yorumlar</div>
+      <p class="feature-desc">Uygulama kullanıcılarının gerçek yorumlarını oku. Google puanlarını da tek ekranda gör.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="how-inner">
+    <div class="how-header">
+      <div class="section-label">Nasıl Çalışır?</div>
+      <h2 class="section-title">4 adımda lezzetine ulaş</h2>
+      <p class="section-desc">Karmaşık değil, tamamen sezgisel. Uygulamayı açar açmaz ne yapacağını anlarsın.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Uygulamayı İndir</div>
+        <p class="step-desc">App Store veya Google Play'den ücretsiz indir. Kayıt olmak 30 saniye sürer.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Restoran Keşfet</div>
+        <p class="step-desc">Haritada veya listede Kapadokya'nın en iyi restoranlarını gör. Menülere gözat.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">Rezervasyon Yap</div>
+        <p class="step-desc">Beğendiğin restorana anında rezervasyon yap. SMS veya e-posta onayı al.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-title">Yemekten Zevk Al</div>
+        <p class="step-desc">Restorana git, deneyimini yaşa ve diğer kullanıcılara yorum yaz.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonial" id="reviews">
+  <div class="testimonial-inner">
+    <div class="section-label">Kullanıcı Yorumları</div>
+    <h2 class="section-title">Onlar zaten kullanıyor</h2>
+    <p class="section-desc">Kapadokya'yı ziyaret eden binlerce kişi Foodocia ile lezzetli anlar yaşadı.</p>
+    <div class="testimonial-grid">
+      <div class="t-card">
+        <div class="t-stars">⭐⭐⭐⭐⭐</div>
+        <p class="t-text">"Kapadokya'ya ilk kez gelmiştim ve nerede yiyeceğimi hiç bilemedim. Foodocia sayesinde harika bir testi kebabı restoranı buldum. Kesinlikle tavsiye ederim!"</p>
+        <div class="t-author">
+          <div class="t-avatar">A</div>
+          <div>
+            <div class="t-name">Ayşe K.</div>
+            <div class="t-loc">İstanbul • Gezgin</div>
+          </div>
+        </div>
+      </div>
+      <div class="t-card">
+        <div class="t-stars">⭐⭐⭐⭐⭐</div>
+        <p class="t-text">"As a tourist from Korea, this app was a lifesaver! The Korean language support made everything so easy. Found amazing restaurants with great views."</p>
+        <div class="t-author">
+          <div class="t-avatar">J</div>
+          <div>
+            <div class="t-name">Ji-yeon Park</div>
+            <div class="t-loc">Seoul, Korea • Tourist</div>
+          </div>
+        </div>
+      </div>
+      <div class="t-card">
+        <div class="t-stars">⭐⭐⭐⭐⭐</div>
+        <p class="t-text">"Son şans fırsatları özelliği inanılmaz! Akşam 8'de %50 indirimli testi kebabı yedim. Uygulama çok kullanışlı ve hızlı."</p>
+        <div class="t-author">
+          <div class="t-avatar">M</div>
+          <div>
+            <div class="t-name">Mehmet Y.</div>
+            <div class="t-loc">Ankara • Seyahat Sever</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="cta-inner">
+    <h2 class="cta-title">Kapadokya lezzeti seni bekliyor</h2>
+    <p class="cta-desc">Ücretsiz indir, hemen keşfetmeye başla. Kayıt olmak için sadece e-posta adresin yeterli.</p>
+    <div class="cta-buttons">
+      <a href="#" class="cta-btn-store cta-btn-white">
+        <span class="cta-btn-icon">🍎</span>
+        <span>
+          <span class="cta-btn-sub">App Store'dan İndir</span>
+          iOS için Foodocia
+        </span>
+      </a>
+      <a href="#" class="cta-btn-store cta-btn-dark">
+        <span class="cta-btn-icon">🤖</span>
+        <span>
+          <span class="cta-btn-sub">Google Play'den İndir</span>
+          Android için Foodocia
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-logo">
+          <div class="footer-logo-icon">🍽️</div>
+          <h3><span>food</span>ocia</h3>
+        </div>
+        <p class="footer-tagline">Kapadokya'nın en kapsamlı restoran keşif ve rezervasyon uygulaması.</p>
+       
+      </div>
+      <div class="footer-links">
+        <h4>Uygulama</h4>
+        <a href="#">iOS İndir</a>
+        <a href="#">Android İndir</a>
+        <a href="#">Özellikler</a>
+      </div>
+      <div class="footer-links">
+        <h4>Restoranlar</h4>
+        <a href="#">Restoranımı Eklet</a>
+        <a href="#">Restoran Paneli</a>
+        <a href="#">İletişim</a>
+      </div>
+      <div class="footer-links">
+        <h4>Şirket</h4>
+        <a href="#">Hakkımızda</a>
+        <a href="#">Gizlilik Politikası</a>
+        <a href="#">Kullanım Koşulları</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Foodocia. Tüm hakları saklıdır. foodocia.com.tr</p>
+      <div class="footer-bottom-links">
+        <a href="#">Gizlilik</a>
+        <a href="#">Koşullar</a>
+        <a href="#">İletişim</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Smooth scroll for nav links
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+
+  // Scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.feature-card, .step, .t-card, .stat-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>

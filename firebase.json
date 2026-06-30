@@ -1,0 +1,39 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "foodocia",
+          "appId": "1:382478553258:android:5d2964ccd26d921d8e80d3",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "foodocia",
+          "configurations": {
+            "android": "1:382478553258:android:5d2964ccd26d921d8e80d3",
+            "ios": "1:382478553258:ios:4b733ac6bd83cf738e80d3",
+            "macos": "1:382478553258:ios:4b733ac6bd83cf738e80d3",
+            "web": "1:382478553258:web:0b41edaf8888617e8e80d3",
+            "windows": "1:382478553258:web:34d0221372071ab08e80d3"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ]
+}

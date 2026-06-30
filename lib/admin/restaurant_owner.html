@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Foodocia — Restoran Paneli</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --coral: #E8473F; --coral-light: #FF6B5B; --coral-soft: #FFF0EE;
+      --dark: #1A0A08; --muted: #9C7B75; --cream: #FFF8F5; --border: #FFE0D8; --green: #2D9B6F;
+      --shadow-sm: 0 2px 8px rgba(232,71,63,0.08); --shadow-md: 0 8px 24px rgba(232,71,63,0.12); --shadow-lg: 0 20px 60px rgba(232,71,63,0.18);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--dark); min-height: 100vh; }
+    .login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #1A0805 0%, #6B1E10 50%, #E8473F 100%); }
+    .login-card { background: white; padding: 48px; border-radius: 28px; box-shadow: var(--shadow-lg); width: 420px; }
+    .login-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+    .login-logo-icon { width: 48px; height: 48px; background: linear-gradient(135deg, var(--coral), var(--coral-light)); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .login-logo h1 { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--dark); }
+    .login-logo h1 span { color: var(--coral); }
+    .login-role { font-size: 11px; color: var(--muted); background: var(--coral-soft); padding: 4px 10px; border-radius: 6px; font-weight: 600; margin-bottom: 24px; display: inline-block; }
+    .input-group { margin-bottom: 18px; }
+    .input-group label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.8px; }
+    .input-group input { width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; transition: all 0.2s; background: var(--cream); }
+    .input-group input:focus { border-color: var(--coral); background: white; box-shadow: 0 0 0 4px rgba(232,71,63,0.08); }
+    .btn-login { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--coral), var(--coral-light)); color: white; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; box-shadow: 0 8px 24px rgba(232,71,63,0.4); transition: all 0.2s; margin-top: 8px; }
+    .btn-login:hover { transform: translateY(-2px); }
+    .error-msg { color: var(--coral); font-size: 12px; margin-top: 12px; text-align: center; display: none; background: var(--coral-soft); padding: 10px; border-radius: 10px; }
+    .owner-layout { display: none; min-height: 100vh; }
+    .topbar { background: linear-gradient(135deg, #1A0805, #3D1208); padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .topbar-logo { display: flex; align-items: center; gap: 10px; }
+    .topbar-logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--coral), var(--coral-light)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .topbar-logo h2 { font-family: 'Playfair Display', serif; color: white; font-size: 18px; }
+    .topbar-logo h2 span { color: #FFAB91; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .topbar-restaurant { color: rgba(255,255,255,0.7); font-size: 13px; }
+    .topbar-restaurant strong { color: white; }
+    .btn-logout { padding: 8px 16px; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; cursor: pointer; font-size: 12px; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+    .btn-logout:hover { background: rgba(232,71,63,0.2); color: white; }
+    .main { padding: 32px; max-width: 1200px; margin: 0 auto; }
+    .restaurant-hero { background: linear-gradient(135deg, #1A0805, #4A1208, var(--coral)); border-radius: 24px; padding: 32px; margin-bottom: 28px; color: white; position: relative; overflow: hidden; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 24px; }
+    .restaurant-hero::before { content: ''; position: absolute; right: -60px; top: -80px; width: 240px; height: 240px; background: rgba(255,255,255,0.04); border-radius: 50%; }
+    .restaurant-hero-photo { width: 90px; height: 90px; border-radius: 18px; object-fit: cover; border: 3px solid rgba(255,255,255,0.3); flex-shrink: 0; }
+    .restaurant-hero-placeholder { width: 90px; height: 90px; border-radius: 18px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; font-size: 40px; flex-shrink: 0; }
+    .restaurant-hero-info h2 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 6px; }
+    .restaurant-hero-info p { opacity: 0.75; font-size: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .hero-badge { background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; border: 1px solid rgba(255,255,255,0.2); }
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: white; padding: 20px 24px; border-radius: 18px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); position: relative; overflow: hidden; }
+    .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--coral), var(--coral-light)); }
+    .stat-card .stat-icon { font-size: 24px; margin-bottom: 8px; }
+    .stat-card .value { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; color: var(--coral); line-height: 1; margin-bottom: 4px; }
+    .stat-card .label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 24px; background: white; padding: 6px; border-radius: 16px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); flex-wrap: wrap; }
+    .tab-btn { padding: 10px 18px; border: none; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; background: transparent; color: var(--muted); transition: all 0.2s; }
+    .tab-btn:hover { color: var(--dark); background: var(--cream); }
+    .tab-btn.active { background: linear-gradient(135deg, var(--coral), var(--coral-light)); color: white; box-shadow: 0 4px 14px rgba(232,71,63,0.35); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .table-card { background: white; border-radius: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; }
+    .table-header { padding: 20px 28px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #FFF8F5, white); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
+    .table-header h3 { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--dark); }
+    .filter-input { padding: 8px 14px; border: 2px solid var(--border); border-radius: 10px; font-size: 13px; font-family: 'DM Sans', sans-serif; outline: none; background: var(--cream); color: var(--dark); transition: all 0.2s; }
+    .filter-input:focus { border-color: var(--coral); background: white; }
+    .filter-select { padding: 8px 14px; border: 2px solid var(--border); border-radius: 10px; font-size: 13px; font-family: 'DM Sans', sans-serif; outline: none; background: var(--cream); color: var(--dark); cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: linear-gradient(135deg, #FFF0EE, #FFF8F5); }
+    th { padding: 12px 20px; text-align: left; font-size: 11px; color: var(--coral); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    td { padding: 16px 20px; font-size: 14px; border-bottom: 1px solid #FFF0EE; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #FFFAF9; }
+    .badge { padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .badge-open { background: linear-gradient(135deg, #D1FAE5, #A7F3D0); color: #065F46; }
+    .badge-closed { background: linear-gradient(135deg, #FFE4E4, #FECACA); color: #991B1B; }
+    .empty-state { text-align: center; padding: 48px; color: var(--muted); }
+    .empty-state-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+    .empty-state-text { font-size: 14px; }
+    .btn-add { padding: 10px 18px; background: linear-gradient(135deg, var(--coral), var(--coral-light)); color: white; border: none; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; box-shadow: 0 4px 14px rgba(232,71,63,0.35); transition: all 0.2s; }
+    .btn-add:hover { transform: translateY(-1px); }
+    .action-btn { padding: 6px 12px; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; margin-right: 4px; white-space: nowrap; }
+    .btn-edit { background: linear-gradient(135deg, #FFF8F5, #FFE8E0); color: var(--coral); border: 1px solid var(--border); }
+    .btn-delete { background: linear-gradient(135deg, #FFF1F0, #FFE4E4); color: #DC2626; border: 1px solid #FECACA; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(26,8,5,0.6); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+    .modal { background: white; border-radius: 24px; padding: 36px; width: 600px; max-height: 88vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--dark); margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { margin-bottom: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 11px; font-weight: 700; display: block; margin-bottom: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: 12px; font-size: 13px; font-family: 'DM Sans', sans-serif; outline: none; transition: all 0.2s; background: var(--cream); color: var(--dark); }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--coral); background: white; box-shadow: 0 0 0 4px rgba(232,71,63,0.08); }
+    .form-group input[type="file"] { padding: 10px; border: 2px dashed var(--border); cursor: pointer; }
+    .form-group input[type="file"]:hover { border-color: var(--coral); background: var(--coral-soft); }
+    .form-group input[type="time"] { padding: 10px 14px; }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .modal-actions { display: flex; gap: 12px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .btn-cancel { flex: 1; padding: 14px; background: var(--cream); color: var(--muted); border: 2px solid var(--border); border-radius: 12px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+    .btn-save { flex: 2; padding: 14px; background: linear-gradient(135deg, var(--coral), var(--coral-light)); color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; box-shadow: 0 6px 20px rgba(232,71,63,0.4); }
+    .coord-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .photos-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .photos-grid img { width: 100px; height: 100px; object-fit: cover; border-radius: 12px; border: 2px solid var(--border); }
+    .photo-preview-wrap { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .photo-preview-wrap img { width: 80px; height: 80px; object-fit: cover; border-radius: 10px; border: 2px solid var(--border); }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .info-item { background: var(--cream); border-radius: 14px; padding: 16px 18px; border: 1px solid var(--border); }
+    .info-item-label { font-size: 10px; font-weight: 700; color: var(--coral); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+    .info-item-value { font-size: 14px; color: var(--dark); font-weight: 500; }
+    .diet-check { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 2px solid var(--border); border-radius: 20px; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--cream); transition: all 0.15s; user-select: none; }
+    .diet-check input[type="checkbox"] { display: none; }
+    .diet-check:has(input:checked) { background: linear-gradient(135deg, var(--coral), var(--coral-light)); color: white; border-color: var(--coral); box-shadow: 0 3px 10px rgba(232,71,63,0.25); }
+    .check-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .toast { position: fixed; bottom: 32px; right: 32px; background: var(--dark); color: white; padding: 16px 24px; border-radius: 16px; font-size: 14px; font-weight: 600; display: none; z-index: 9999; box-shadow: var(--shadow-lg); border-left: 4px solid var(--coral); }
+    .toast.show { display: block; animation: slideUp 0.3s ease; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--cream); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🍽️</div>
+      <div><h1><span>food</span>ocia</h1><div style="font-size:11px;color:var(--muted)">Restoran Sahibi Paneli</div></div>
+    </div>
+    <div class="login-role">🏪 Restoran Sahibi Girişi</div>
+    <div class="input-group"><label>E-posta</label><input type="email" id="loginEmail" placeholder="sahip@restoran.com"></div>
+    <div class="input-group"><label>Şifre</label><input type="password" id="loginPassword" placeholder="••••••••" onkeydown="if(event.key==='Enter') ownerLogin()"></div>
+    <button class="btn-login" onclick="ownerLogin()">Giriş Yap →</button>
+    <p class="error-msg" id="loginError">❌ Hatalı giriş</p>
+  </div>
+</div>
+
+<div class="owner-layout" id="ownerLayout">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-logo-icon">🍽️</div>
+      <h2><span>food</span>ocia</h2>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-restaurant">Hoş geldiniz, <strong id="topbar-name">-</strong></div>
+      <button class="btn-logout" onclick="ownerLogout()">🚪 Çıkış</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="restaurant-hero" id="restaurantHero"></div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-icon">📅</div><div class="value" id="stat-res">0</div><div class="label">Rezervasyon</div></div>
+      <div class="stat-card"><div class="stat-icon">🍽️</div><div class="value" id="stat-menu">0</div><div class="label">Menü Öğesi</div></div>
+      <div class="stat-card"><div class="stat-icon">🍀</div><div class="value" id="stat-lc">0</div><div class="label">Son Şans</div></div>
+      <div class="stat-card"><div class="stat-icon">🎉</div><div class="value" id="stat-camp">0</div><div class="label">Kampanya</div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('tab-info', this)">ℹ️ Bilgilerim</button>
+      <button class="tab-btn" onclick="showTab('tab-menu', this)">🍽️ Menü</button>
+      <button class="tab-btn" onclick="showTab('tab-lastchance', this)">🍀 Son Şans</button>
+      <button class="tab-btn" onclick="showTab('tab-reservations', this)">📅 Rezervasyonlar</button>
+      <button class="tab-btn" onclick="showTab('tab-photos', this)">📸 Fotoğraflar</button>
+      <button class="tab-btn" onclick="showTab('tab-campaigns', this)">🎉 Kampanyalar</button>
+    </div>
+
+    <div class="tab-content active" id="tab-info">
+      <div class="table-card">
+        <div class="table-header"><div><h3>Restoran Bilgilerim</h3></div><button class="btn-add" onclick="openInfoModal()">✏️ Düzenle</button></div>
+        <div style="padding:24px"><div class="info-grid" id="info-content"></div></div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-menu">
+      <div class="table-card">
+        <div class="table-header">
+          <div><h3 id="menu-count">Menü Öğeleri</h3></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input class="filter-input" type="text" id="filter-menu-name" placeholder="🔍 Menüde ara..." oninput="filterMenuTable()" style="width:160px">
+            <select class="filter-select" id="filter-menu-diet" onchange="filterMenuTable()">
+              <option value="">Tüm Diyetler</option>
+              <option value="vegan">🌱 Vegan</option>
+              <option value="vegetarian">🥗 Vejetaryen</option>
+              <option value="gluten_free">🌾 Glutensiz</option>
+              <option value="lactose_free">🥛 Laktossuz</option>
+              <option value="halal">☪️ Helal</option>
+              <option value="sugar_free">🚫 Şekersiz</option>
+            </select>
+            <button class="btn-add" onclick="openMenuModal()">+ Menü Ekle</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th style="width:70px">Foto</th><th style="width:120px">Kategori</th><th>Ürün</th><th style="width:110px">Fiyat</th><th style="width:120px">Kalori</th><th style="width:160px">İşlem</th></tr></thead>
+          <tbody id="menu-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-lastchance">
+      <div class="table-card">
+        <div class="table-header"><div><h3 id="lc-count">Son Şans Ürünleri</h3></div><button class="btn-add" onclick="openLCModal()">+ Ürün Ekle</button></div>
+        <table>
+          <thead><tr><th style="width:70px">Foto</th><th>Ürün</th><th>Açıklama</th><th style="width:120px">Normal</th><th style="width:120px">İndirimli</th><th style="width:100px">Stok</th><th style="width:120px">İşlem</th></tr></thead>
+          <tbody id="lc-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-reservations">
+      <div class="table-card">
+        <div class="table-header">
+          <div><h3 id="res-count">Rezervasyonlar</h3></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input class="filter-input" type="text" id="filter-res-user" placeholder="🔍 Müşteri ara..." oninput="filterResTable()" style="width:160px">
+            <select class="filter-select" id="filter-res-status" onchange="filterResTable()">
+              <option value="">Tüm Durumlar</option>
+              <option value="confirmed">✅ Onaylandı</option>
+              <option value="completed">✔️ Tamamlandı</option>
+              <option value="cancelled">❌ İptal</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Müşteri</th><th>E-posta</th><th style="width:120px">Tarih</th><th style="width:80px">Saat</th><th style="width:80px">Kişi</th><th>Not</th><th style="width:120px">Durum</th></tr></thead>
+          <tbody id="res-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-photos">
+      <div class="table-card">
+        <div class="table-header"><div><h3>Fotoğraflar</h3></div><button class="btn-add" onclick="openPhotoModal()">📸 Fotoğraf Ekle</button></div>
+        <div style="padding:24px">
+          <div style="font-size:11px;font-weight:700;color:var(--coral);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">Ana Fotoğraf</div>
+          <div id="main-photo-section" style="margin-bottom:24px"></div>
+          <div style="font-size:11px;font-weight:700;color:var(--coral);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">Detay Fotoğrafları</div>
+          <div class="photos-grid" id="detail-photos-section"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-campaigns">
+      <div class="table-card">
+        <div class="table-header"><div><h3 id="camp-count">Kampanyalar</h3></div><button class="btn-add" onclick="openCampModal()">+ Kampanya Ekle</button></div>
+        <table>
+          <thead><tr><th style="width:70px">Foto</th><th>Başlık</th><th>Açıklama</th><th style="width:100px">İndirim</th><th style="width:110px">Bitiş</th><th style="width:90px">Durum</th><th style="width:70px">İşlem</th></tr></thead>
+          <tbody id="camp-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BİLGİ MODAL -->
+<div class="modal-overlay" id="infoModal">
+  <div class="modal">
+    <div class="modal-title">Restoran Bilgilerini Düzenle</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Mesafe</label><input type="text" id="i-distance" placeholder="650m"></div>
+      <div class="form-group"><label>Süre</label><input type="text" id="i-time" placeholder="15-25dk"></div>
+      <div class="form-group"><label>Fiyat Aralığı</label><input type="text" id="i-price" placeholder="30–80₺"></div>
+      <div class="form-group"><label>Telefon</label><input type="text" id="i-phone" placeholder="+90 384 ..."></div>
+      <div class="form-group full"><label>Adres</label><input type="text" id="i-address" placeholder="Adres..."></div>
+      <div class="form-group full"><label>Website</label><input type="text" id="i-website" placeholder="www.restoran.com"></div>
+      <div class="form-group full"><label>Etiketler (virgülle ayır)</label><input type="text" id="i-tags" placeholder="Türk, Izgara"></div>
+      <div class="form-group"><label>Açılış Saati</label><input type="time" id="i-openTime" value="09:00"></div>
+      <div class="form-group"><label>Kapanış Saati</label><input type="time" id="i-closeTime" value="22:00"></div>
+      <div class="form-group full">
+        <label>Restoran Diyet Etiketleri</label>
+        <div class="check-group" id="r-diet-wrap">
+          <label class="diet-check"><input type="checkbox" value="vegan"> 🌱 Vegan</label>
+          <label class="diet-check"><input type="checkbox" value="vegetarian"> 🥗 Vejetaryen</label>
+          <label class="diet-check"><input type="checkbox" value="gluten_free"> 🌾 Glutensiz</label>
+          <label class="diet-check"><input type="checkbox" value="lactose_free"> 🥛 Laktossuz</label>
+          <label class="diet-check"><input type="checkbox" value="halal"> ☪️ Helal</label>
+          <label class="diet-check"><input type="checkbox" value="sugar_free"> 🚫 Şekersiz</label>
+        </div>
+      </div>
+      <div class="form-group"><label>Durum</label><select id="i-isOpen"><option value="true">🟢 Açık</option><option value="false">🔴 Kapalı</option></select></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('infoModal')">İptal</button>
+      <button class="btn-save" onclick="saveInfo()">💾 Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- MENÜ MODAL -->
+<div class="modal-overlay" id="menuModal">
+  <div class="modal">
+    <div class="modal-title" id="menu-modal-title">Menü Öğesi Ekle</div>
+    <input type="hidden" id="menu-id">
+    <div class="form-grid">
+      <div class="form-group"><label>Kategori</label><input type="text" id="m-category" placeholder="Ana Yemekler"></div>
+      <div class="form-group"><label>Ürün Adı</label><input type="text" id="m-name" placeholder="Testi Kebabı"></div>
+      <div class="form-group full"><label>Açıklama</label><textarea id="m-desc" placeholder="Açıklama..."></textarea></div>
+      <div class="form-group"><label>Fiyat</label><input type="text" id="m-price" placeholder="120₺"></div>
+      <div class="form-group"><label>Kalori</label><input type="text" id="m-cal" placeholder="580 kcal"></div>
+      <div class="form-group full">
+        <label>Diyet Etiketleri</label>
+        <div class="check-group" id="m-diet-wrap">
+          <label class="diet-check"><input type="checkbox" value="vegan"> 🌱 Vegan</label>
+          <label class="diet-check"><input type="checkbox" value="vegetarian"> 🥗 Vejetaryen</label>
+          <label class="diet-check"><input type="checkbox" value="gluten_free"> 🌾 Glutensiz</label>
+          <label class="diet-check"><input type="checkbox" value="lactose_free"> 🥛 Laktossuz</label>
+          <label class="diet-check"><input type="checkbox" value="halal"> ☪️ Helal</label>
+          <label class="diet-check"><input type="checkbox" value="sugar_free"> 🚫 Şekersiz</label>
+        </div>
+      </div>
+      <div class="form-group full">
+        <label>Alerjenler</label>
+        <div class="check-group" id="m-allergen-wrap">
+          <label class="diet-check"><input type="checkbox" value="allergen_gluten"> 🌾 Gluten</label>
+          <label class="diet-check"><input type="checkbox" value="allergen_milk"> 🥛 Süt</label>
+          <label class="diet-check"><input type="checkbox" value="allergen_egg"> 🥚 Yumurta</label>
+          <label class="diet-check"><input type="checkbox" value="allergen_peanut"> 🥜 Fıstık</label>
+          <label class="diet-check"><input type="checkbox" value="allergen_seafood"> 🦐 Deniz Ürünleri</label>
+          <label class="diet-check"><input type="checkbox" value="allergen_soy"> 🫘 Soya</label>
+          <label class="diet-check"><input type="checkbox" value="allergen_sesame"> 🌿 Susam</label>
+        </div>
+      </div>
+      <div class="form-group full">
+        <label>Fotoğraf</label>
+        <input type="file" id="m-photo" accept="image/*">
+        <div id="m-photo-preview" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('menuModal')">İptal</button>
+      <button class="btn-save" onclick="saveMenu()">💾 Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- SON ŞANS MODAL -->
+<div class="modal-overlay" id="lcModal">
+  <div class="modal">
+    <div class="modal-title" id="lc-modal-title">Son Şans Ürünü Ekle</div>
+    <input type="hidden" id="lc-id">
+    <div class="form-grid">
+      <div class="form-group"><label>Ürün Adı</label><input type="text" id="lc-name" placeholder="Testi Kebabı"></div>
+      <div class="form-group"><label>Emoji</label><input type="text" id="lc-emoji" placeholder="🏺"></div>
+      <div class="form-group full"><label>Açıklama</label><textarea id="lc-desc" placeholder="Açıklama..."></textarea></div>
+      <div class="form-group"><label>Normal Fiyat</label><input type="text" id="lc-original" placeholder="120₺"></div>
+      <div class="form-group"><label>İndirimli Fiyat</label><input type="text" id="lc-discounted" placeholder="60₺"></div>
+      <div class="form-group"><label>İndirim Oranı</label><input type="text" id="lc-discount" placeholder="%50 İndirim"></div>
+      <div class="form-group"><label>Stok</label><input type="number" id="lc-stock" placeholder="3"></div>
+      <div class="form-group full">
+        <label>Fotoğraf</label>
+        <input type="file" id="lc-photo" accept="image/*">
+        <div id="lc-photo-preview" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('lcModal')">İptal</button>
+      <button class="btn-save" onclick="saveLС()">💾 Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOTOĞRAF MODAL -->
+<div class="modal-overlay" id="photoModal">
+  <div class="modal">
+    <div class="modal-title">Fotoğraf Ekle</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Ana Fotoğraf</label>
+        <input type="file" id="p-main" accept="image/*">
+        <div id="p-main-preview" style="margin-top:10px"></div>
+      </div>
+      <div class="form-group full">
+        <label>Detay Fotoğrafları</label>
+        <input type="file" id="p-photos" accept="image/*" multiple>
+        <div class="photo-preview-wrap" id="p-photos-preview"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('photoModal')">İptal</button>
+      <button class="btn-save" onclick="savePhotos()">📸 Yükle</button>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ KAMPANYA MODAL — fotoğraf eklendi -->
+<div class="modal-overlay" id="campModal">
+  <div class="modal">
+    <div class="modal-title">Kampanya Ekle</div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Kampanya Başlığı</label><input type="text" id="camp-title" placeholder="Hafta sonu %20 indirim!"></div>
+      <div class="form-group full"><label>Açıklama</label><textarea id="camp-desc" placeholder="Tüm menüde geçerli..."></textarea></div>
+      <div class="form-group"><label>İndirim Oranı</label><input type="text" id="camp-discount" placeholder="%20"></div>
+      <div class="form-group"><label>Bitiş Tarihi</label><input type="date" id="camp-endDate"></div>
+      <div class="form-group"><label>Emoji</label><input type="text" id="camp-emoji" placeholder="🎉"></div>
+      <div class="form-group"><label>Durum</label><select id="camp-active"><option value="true">✅ Aktif</option><option value="false">⏸️ Pasif</option></select></div>
+      <div class="form-group full">
+        <label>Kampanya Fotoğrafı</label>
+        <input type="file" id="camp-photo" accept="image/*">
+        <p class="coord-hint">📸 Kampanya kartında görünecek fotoğraf (opsiyonel)</p>
+        <div id="camp-photo-preview" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('campModal')">İptal</button>
+      <button class="btn-save" onclick="saveCampaign()">💾 Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+  import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, query, where } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+  import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA7c28xbW75ggYKAlZnyexT5HexMASm6lk",
+    authDomain: "foodocia.firebaseapp.com",
+    projectId: "foodocia",
+    storageBucket: "foodocia.firebasestorage.app",
+    messagingSenderId: "382478553258",
+    appId: "1:382478553258:web:0b41edaf8888617e8e80d3"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  let currentRestaurant = null;
+  let currentMenuItems = [], currentLastChance = [], currentReservations = [], currentCampaigns = [];
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      const snap = await getDocs(query(collection(db, 'restaurants'), where('ownerEmail', '==', user.email)));
+      if (snap.empty) { showError('Bu e-posta ile kayıtlı restoran bulunamadı'); await signOut(auth); return; }
+      currentRestaurant = { id: snap.docs[0].id, ...snap.docs[0].data() };
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('ownerLayout').style.display = 'block';
+      document.getElementById('topbar-name').textContent = currentRestaurant.name;
+      renderRestaurantHero();
+      renderInfoContent();
+      await loadAll();
+      initPhotoListeners();
+    } else {
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('ownerLayout').style.display = 'none';
+    }
+  });
+
+  function showError(msg) {
+    const el = document.getElementById('loginError');
+    el.textContent = '❌ ' + msg;
+    el.style.display = 'block';
+  }
+
+  function initPhotoListeners() {
+    const addPreview = (inputId, previewId, maxH = 120) => {
+      document.getElementById(inputId).addEventListener('change', (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => { document.getElementById(previewId).innerHTML = `<img src="${ev.target.result}" style="width:100%;max-height:${maxH}px;object-fit:cover;border-radius:12px;border:2px solid var(--border)">`; };
+        reader.readAsDataURL(file);
+      });
+    };
+    addPreview('m-photo', 'm-photo-preview');
+    addPreview('lc-photo', 'lc-photo-preview');
+    addPreview('camp-photo', 'camp-photo-preview'); // ✅ kampanya fotoğrafı
+    addPreview('p-main', 'p-main-preview', 140);
+    document.getElementById('p-photos').addEventListener('change', (e) => {
+      const preview = document.getElementById('p-photos-preview');
+      preview.innerHTML = '';
+      for (const file of e.target.files) {
+        const reader = new FileReader();
+        reader.onload = ev => { const img = document.createElement('img'); img.src = ev.target.result; preview.appendChild(img); };
+        reader.readAsDataURL(file);
+      }
+    });
+  }
+
+  function renderRestaurantHero() {
+    const r = currentRestaurant;
+    document.getElementById('restaurantHero').innerHTML = `
+      ${r.photoUrl ? `<img src="${r.photoUrl}" class="restaurant-hero-photo">` : `<div class="restaurant-hero-placeholder">🍽️</div>`}
+      <div class="restaurant-hero-info">
+        <h2>${r.name}</h2>
+        <p><span>${r.cuisine||'-'}</span><span>•</span><span>⭐ ${r.rating||'-'}</span><span>•</span><span>${r.address||'-'}</span>
+        <span class="hero-badge">${r.isOpen?'🟢 Açık':'🔴 Kapalı'}</span>
+        <span class="hero-badge">🕐 ${r.openTime||'09:00'} - ${r.closeTime||'22:00'}</span>
+        ${(r.diets||[]).map(d=>`<span class="hero-badge">${d}</span>`).join('')}</p>
+      </div>`;
+  }
+
+  function renderInfoContent() {
+    const r = currentRestaurant;
+    document.getElementById('info-content').innerHTML = `
+      <div class="info-item"><div class="info-item-label">Adres</div><div class="info-item-value">${r.address||'-'}</div></div>
+      <div class="info-item"><div class="info-item-label">Telefon</div><div class="info-item-value">${r.phone||'-'}</div></div>
+      <div class="info-item"><div class="info-item-label">Website</div><div class="info-item-value">${r.website||'-'}</div></div>
+      <div class="info-item"><div class="info-item-label">Fiyat Aralığı</div><div class="info-item-value">${r.price||'-'}</div></div>
+      <div class="info-item"><div class="info-item-label">Tahmini Süre</div><div class="info-item-value">${r.time||'-'}</div></div>
+      <div class="info-item"><div class="info-item-label">Çalışma Saatleri</div><div class="info-item-value">🕐 ${r.openTime||'09:00'} - ${r.closeTime||'22:00'}</div></div>
+      <div class="info-item"><div class="info-item-label">Mesafe</div><div class="info-item-value">${r.distance||'-'}</div></div>
+      <div class="info-item"><div class="info-item-label">Durum</div><div class="info-item-value">${r.isOpen?'🟢 Açık':'🔴 Kapalı'}</div></div>
+      <div class="info-item" style="grid-column:1/-1"><div class="info-item-label">Diyet Etiketleri</div><div class="info-item-value">${(r.diets||[]).map(d=>`<span style="background:#f0fdf4;color:#16a34a;padding:3px 10px;border-radius:20px;font-size:12px;margin-right:6px">${d}</span>`).join('')||'-'}</div></div>`;
+  }
+
+  function renderPhotos() {
+    const r = currentRestaurant;
+    document.getElementById('main-photo-section').innerHTML = r.photoUrl
+      ? `<img src="${r.photoUrl}" style="width:200px;height:130px;object-fit:cover;border-radius:14px;border:2px solid var(--border)">`
+      : '<div style="color:var(--muted);font-size:13px">Henüz ana fotoğraf eklenmemiş</div>';
+    document.getElementById('detail-photos-section').innerHTML = (r.photos||[]).length
+      ? (r.photos||[]).map(url=>`<img src="${url}">`).join('')
+      : '<div style="color:var(--muted);font-size:13px">Henüz detay fotoğrafı eklenmemiş</div>';
+  }
+
+  async function loadAll() {
+    await loadMenu();
+    await loadLastChance();
+    await loadReservations();
+    await loadCampaigns();
+    renderPhotos();
+  }
+
+  // ── MENÜ ──
+  async function loadMenu() {
+    const snap = await getDocs(query(collection(db, 'menuItems'), where('restaurantId', '==', currentRestaurant.id)));
+    currentMenuItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById('stat-menu').textContent = currentMenuItems.length;
+    renderMenuTable(currentMenuItems);
+  }
+
+  function renderMenuTable(items) {
+    document.getElementById('menu-count').textContent = `Menü Öğeleri (${items.length})`;
+    document.getElementById('menu-table').innerHTML = items.length ? items.map(m => `
+      <tr>
+        <td>${m.photoUrl?`<img src="${m.photoUrl}" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:2px solid var(--border)">`:`<div style="width:52px;height:52px;border-radius:10px;background:var(--cream);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:18px">🍽️</div>`}</td>
+        <td><span class="badge" style="background:#FFF0EE;color:var(--coral)">${m.category||'-'}</span></td>
+        <td><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px">${m.name}</strong><div style="margin-top:3px">${(m.diets||[]).map(d=>`<span style="font-size:10px;background:#f0fdf4;color:#16a34a;padding:1px 6px;border-radius:4px;margin-right:3px">${d}</span>`).join('')}</div></td>
+        <td><strong style="color:var(--coral)">${m.price}</strong></td>
+        <td style="color:var(--muted)">${m.cal||'-'}</td>
+        <td><button class="action-btn btn-edit" onclick="editMenu('${m.id}')">✏️</button><button class="action-btn btn-delete" onclick="deleteMenu('${m.id}')">🗑️</button></td>
+      </tr>`).join('')
+    : '<tr><td colspan="6"><div class="empty-state"><div class="empty-state-icon">🍽️</div><div class="empty-state-text">Henüz menü eklenmemiş</div></div></td></tr>';
+  }
+
+  window.filterMenuTable = function() {
+    const search = (document.getElementById('filter-menu-name')?.value||'').toLowerCase();
+    const diet = document.getElementById('filter-menu-diet')?.value||'';
+    renderMenuTable(currentMenuItems.filter(m => {
+      if (search && !m.name.toLowerCase().includes(search) && !(m.category||'').toLowerCase().includes(search)) return false;
+      if (diet && !(m.diets||[]).includes(diet)) return false;
+      return true;
+    }));
+  };
+
+  window.openMenuModal = () => {
+    document.getElementById('menu-id').value = '';
+    document.getElementById('menu-modal-title').textContent = 'Menü Öğesi Ekle';
+    ['m-category','m-name','m-desc','m-price','m-cal'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('m-photo-preview').innerHTML = '';
+    document.querySelectorAll('#m-diet-wrap input, #m-allergen-wrap input').forEach(el => el.checked = false);
+    document.getElementById('menuModal').classList.add('open');
+  };
+
+  window.editMenu = (id) => {
+    const m = currentMenuItems.find(x => x.id === id); if (!m) return;
+    document.getElementById('menu-id').value = id;
+    document.getElementById('menu-modal-title').textContent = 'Menü Öğesi Düzenle';
+    document.getElementById('m-category').value = m.category||'';
+    document.getElementById('m-name').value = m.name||'';
+    document.getElementById('m-desc').value = m.desc||'';
+    document.getElementById('m-price').value = m.price||'';
+    document.getElementById('m-cal').value = m.cal||'';
+    document.getElementById('m-photo-preview').innerHTML = m.photoUrl?`<img src="${m.photoUrl}" style="width:100%;max-height:120px;object-fit:cover;border-radius:12px;border:2px solid var(--border)">` : '';
+    document.querySelectorAll('#m-diet-wrap input').forEach(el => { el.checked = (m.diets||[]).includes(el.value); });
+    document.querySelectorAll('#m-allergen-wrap input').forEach(el => { el.checked = (m.allergens||[]).includes(el.value); });
+    document.getElementById('menuModal').classList.add('open');
+  };
+
+  window.saveMenu = async () => {
+    const id = document.getElementById('menu-id').value;
+    const photoFile = document.getElementById('m-photo').files[0];
+    let photoUrl = id ? (currentMenuItems.find(m => m.id === id)?.photoUrl||'') : '';
+    if (photoFile) {
+      showToast('⏳ Fotoğraf yükleniyor...');
+      const fileRef = ref(storage, `menus/${Date.now()}_${photoFile.name}`);
+      await uploadBytes(fileRef, photoFile);
+      photoUrl = await getDownloadURL(fileRef);
+    }
+    const diets = Array.from(document.querySelectorAll('#m-diet-wrap input:checked')).map(el => el.value);
+    const allergens = Array.from(document.querySelectorAll('#m-allergen-wrap input:checked')).map(el => el.value);
+    const data = { restaurantId: currentRestaurant.id, restaurantName: currentRestaurant.name, category: document.getElementById('m-category').value, name: document.getElementById('m-name').value, desc: document.getElementById('m-desc').value, price: document.getElementById('m-price').value, cal: document.getElementById('m-cal').value, diets, allergens, photoUrl };
+    if (!data.name) { showToast('❌ Ürün adı zorunlu!'); return; }
+    if (id) { await updateDoc(doc(db, 'menuItems', id), data); showToast('✅ Güncellendi!'); }
+    else { data.createdAt = serverTimestamp(); await addDoc(collection(db, 'menuItems'), data); showToast('✅ Eklendi!'); }
+    closeModal('menuModal');
+    await loadMenu();
+  };
+
+  window.deleteMenu = async (id) => {
+    if (!confirm('Bu menü öğesini silmek istediğinizden emin misiniz?')) return;
+    await deleteDoc(doc(db, 'menuItems', id));
+    showToast('🗑️ Silindi!');
+    await loadMenu();
+  };
+
+  // ── SON ŞANS ──
+  async function loadLastChance() {
+    const snap = await getDocs(query(collection(db, 'lastChance'), where('restaurantId', '==', currentRestaurant.id)));
+    currentLastChance = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById('lc-count').textContent = `Son Şans Ürünleri (${currentLastChance.length})`;
+    document.getElementById('stat-lc').textContent = currentLastChance.length;
+    document.getElementById('lc-table').innerHTML = currentLastChance.length ? currentLastChance.map(l => `
+      <tr>
+        <td>${l.photoUrl?`<img src="${l.photoUrl}" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:2px solid var(--border)">`:`<div style="width:52px;height:52px;border-radius:10px;background:var(--cream);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:22px">${l.emoji||'🍽️'}</div>`}</td>
+        <td><strong>${l.name}</strong></td>
+        <td style="color:var(--muted);font-size:13px">${l.desc||'-'}</td>
+        <td><s style="color:var(--muted)">${l.originalPrice}</s></td>
+        <td><strong style="color:var(--green)">${l.discountedPrice}</strong></td>
+        <td><span class="badge badge-open">${l.stock} adet</span></td>
+        <td><button class="action-btn btn-edit" onclick="editLC('${l.id}')">✏️</button><button class="action-btn btn-delete" onclick="deleteLС('${l.id}')">🗑️</button></td>
+      </tr>`).join('')
+    : '<tr><td colspan="7"><div class="empty-state"><div class="empty-state-icon">🍀</div><div class="empty-state-text">Henüz ürün eklenmemiş</div></div></td></tr>';
+  }
+
+  window.openLCModal = () => {
+    document.getElementById('lc-id').value = '';
+    document.getElementById('lc-modal-title').textContent = 'Son Şans Ürünü Ekle';
+    ['lc-name','lc-emoji','lc-desc','lc-original','lc-discounted','lc-discount','lc-stock'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('lc-photo-preview').innerHTML = '';
+    document.getElementById('lcModal').classList.add('open');
+  };
+
+  window.editLC = (id) => {
+    const l = currentLastChance.find(x => x.id === id); if (!l) return;
+    document.getElementById('lc-id').value = id;
+    document.getElementById('lc-modal-title').textContent = 'Son Şans Ürünü Düzenle';
+    document.getElementById('lc-name').value = l.name||'';
+    document.getElementById('lc-emoji').value = l.emoji||'';
+    document.getElementById('lc-desc').value = l.desc||'';
+    document.getElementById('lc-original').value = l.originalPrice||'';
+    document.getElementById('lc-discounted').value = l.discountedPrice||'';
+    document.getElementById('lc-discount').value = l.discount||'';
+    document.getElementById('lc-stock').value = l.stock||0;
+    document.getElementById('lc-photo-preview').innerHTML = l.photoUrl?`<img src="${l.photoUrl}" style="width:100%;max-height:120px;object-fit:cover;border-radius:12px;border:2px solid var(--border)">` : '';
+    document.getElementById('lcModal').classList.add('open');
+  };
+
+  window.saveLС = async () => {
+    const id = document.getElementById('lc-id').value;
+    const photoFile = document.getElementById('lc-photo').files[0];
+    let photoUrl = id ? (currentLastChance.find(l => l.id === id)?.photoUrl||'') : '';
+    if (photoFile) {
+      showToast('⏳ Fotoğraf yükleniyor...');
+      const fileRef = ref(storage, `lastchance/${Date.now()}_${photoFile.name}`);
+      await uploadBytes(fileRef, photoFile);
+      photoUrl = await getDownloadURL(fileRef);
+    }
+    const data = { restaurantId: currentRestaurant.id, restaurantName: currentRestaurant.name, name: document.getElementById('lc-name').value, emoji: document.getElementById('lc-emoji').value, desc: document.getElementById('lc-desc').value, originalPrice: document.getElementById('lc-original').value, discountedPrice: document.getElementById('lc-discounted').value, discount: document.getElementById('lc-discount').value, stock: parseInt(document.getElementById('lc-stock').value)||0, photoUrl };
+    if (!data.name) { showToast('❌ Ürün adı zorunlu!'); return; }
+    if (id) { await updateDoc(doc(db, 'lastChance', id), data); showToast('✅ Güncellendi!'); }
+    else { data.createdAt = serverTimestamp(); await addDoc(collection(db, 'lastChance'), data); showToast('✅ Son şans ürünü eklendi!'); }
+    closeModal('lcModal');
+    await loadLastChance();
+  };
+
+  window.deleteLС = async (id) => {
+    if (!confirm('Silmek istediğinizden emin misiniz?')) return;
+    await deleteDoc(doc(db, 'lastChance', id));
+    showToast('🗑️ Silindi!');
+    await loadLastChance();
+  };
+
+  // ── REZERVASYONLAR ──
+  async function loadReservations() {
+    const snap = await getDocs(query(collection(db, 'reservations'), where('restaurantId', '==', currentRestaurant.id)));
+    currentReservations = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById('stat-res').textContent = currentReservations.length;
+    renderResTable(currentReservations);
+  }
+
+  function renderResTable(items) {
+    document.getElementById('res-count').textContent = `Rezervasyonlar (${items.length})`;
+    document.getElementById('res-table').innerHTML = items.length ? items.map(r => `
+      <tr>
+        <td><strong>${r.userName||'-'}</strong></td>
+        <td style="font-size:12px;color:var(--muted)">${r.userEmail||'-'}</td>
+        <td>${r.date||'-'}</td>
+        <td><strong>${r.time||'-'}</strong></td>
+        <td><span class="badge" style="background:#EFF6FF;color:#1D4ED8">${r.guests||'-'} kişi</span></td>
+        <td style="color:var(--muted);font-size:13px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.note||'-'}</td>
+        <td><span class="badge ${r.status==='confirmed'?'badge-open':r.status==='cancelled'?'badge-closed':''}">${r.status==='confirmed'?'✅ Onaylandı':r.status==='cancelled'?'❌ İptal':r.status||'Bekliyor'}</span></td>
+      </tr>`).join('')
+    : '<tr><td colspan="7"><div class="empty-state"><div class="empty-state-icon">📅</div><div class="empty-state-text">Henüz rezervasyon yok</div></div></td></tr>';
+  }
+
+  window.filterResTable = function() {
+    const search = (document.getElementById('filter-res-user')?.value||'').toLowerCase();
+    const status = document.getElementById('filter-res-status')?.value||'';
+    renderResTable(currentReservations.filter(r => {
+      if (search && !(r.userName||'').toLowerCase().includes(search) && !(r.userEmail||'').toLowerCase().includes(search)) return false;
+      if (status && r.status !== status) return false;
+      return true;
+    }));
+  };
+
+  // ── ✅ KAMPANYALAR — fotoğraf desteği eklendi ──
+  async function loadCampaigns() {
+    const snap = await getDocs(query(collection(db, 'campaigns'), where('restaurantId', '==', currentRestaurant.id)));
+    currentCampaigns = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById('stat-camp').textContent = currentCampaigns.length;
+    document.getElementById('camp-count').textContent = `Kampanyalar (${currentCampaigns.length})`;
+    document.getElementById('camp-table').innerHTML = currentCampaigns.length ? currentCampaigns.map(c => `
+      <tr>
+        <td>${c.campaignPhoto?`<img src="${c.campaignPhoto}" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:2px solid var(--border)">`:`<div style="width:52px;height:52px;border-radius:10px;background:var(--cream);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:22px">${c.emoji||'🎉'}</div>`}</td>
+        <td><strong>${c.emoji||'🎉'} ${c.title}</strong></td>
+        <td style="color:var(--muted);font-size:13px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.desc||'-'}</td>
+        <td><strong style="color:var(--coral)">${c.discount||'-'}</strong></td>
+        <td style="color:var(--muted);font-size:13px">${c.endDate||'-'}</td>
+        <td><span class="badge ${c.active?'badge-open':'badge-closed'}">${c.active?'✅ Aktif':'⏸️ Pasif'}</span></td>
+        <td><button class="action-btn btn-delete" onclick="deleteCampaign('${c.id}')">🗑️</button></td>
+      </tr>`).join('')
+    : '<tr><td colspan="7"><div class="empty-state"><div class="empty-state-icon">🎉</div><div class="empty-state-text">Henüz kampanya eklenmemiş</div></div></td></tr>';
+  }
+
+  window.openCampModal = () => {
+    ['camp-title','camp-desc','camp-discount','camp-endDate','camp-emoji'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('camp-active').value = 'true';
+    document.getElementById('camp-photo-preview').innerHTML = '';
+    document.getElementById('campModal').classList.add('open');
+  };
+
+  window.saveCampaign = async () => {
+    const photoFile = document.getElementById('camp-photo').files[0];
+    let campaignPhoto = '';
+    if (photoFile) {
+      showToast('⏳ Fotoğraf yükleniyor...');
+      const fileRef = ref(storage, `campaigns/${Date.now()}_${photoFile.name}`);
+      await uploadBytes(fileRef, photoFile);
+      campaignPhoto = await getDownloadURL(fileRef);
+    }
+    const data = {
+      restaurantId: currentRestaurant.id,
+      restaurantName: currentRestaurant.name,
+      restaurantPhoto: currentRestaurant.photoUrl||'',
+      campaignPhoto,
+      title: document.getElementById('camp-title').value,
+      desc: document.getElementById('camp-desc').value,
+      discount: document.getElementById('camp-discount').value,
+      endDate: document.getElementById('camp-endDate').value,
+      emoji: document.getElementById('camp-emoji').value||'🎉',
+      active: document.getElementById('camp-active').value === 'true',
+      createdAt: serverTimestamp(),
+    };
+    if (!data.title) { showToast('❌ Başlık zorunlu!'); return; }
+    await addDoc(collection(db, 'campaigns'), data);
+    showToast('✅ Kampanya eklendi!');
+    closeModal('campModal');
+    await loadCampaigns();
+  };
+
+  window.deleteCampaign = async (id) => {
+    if (!confirm('Kampanyayı silmek istediğinizden emin misiniz?')) return;
+    await deleteDoc(doc(db, 'campaigns', id));
+    showToast('🗑️ Kampanya silindi!');
+    await loadCampaigns();
+  };
+
+  // ── FOTOĞRAFLAR ──
+  window.openPhotoModal = () => {
+    document.getElementById('p-main-preview').innerHTML = '';
+    document.getElementById('p-photos-preview').innerHTML = '';
+    document.getElementById('photoModal').classList.add('open');
+  };
+
+  window.savePhotos = async () => {
+    const mainFile = document.getElementById('p-main').files[0];
+    const photoFiles = document.getElementById('p-photos').files;
+    showToast('⏳ Fotoğraflar yükleniyor...');
+    let photoUrl = currentRestaurant.photoUrl||'';
+    let photos = currentRestaurant.photos||[];
+    if (mainFile) {
+      const mainRef = ref(storage, `restaurants/${Date.now()}_${mainFile.name}`);
+      await uploadBytes(mainRef, mainFile);
+      photoUrl = await getDownloadURL(mainRef);
+    }
+    if (photoFiles.length > 0) {
+      const newPhotos = [];
+      for (const file of photoFiles) {
+        const fileRef = ref(storage, `restaurants/${Date.now()}_${file.name}`);
+        await uploadBytes(fileRef, file);
+        newPhotos.push(await getDownloadURL(fileRef));
+      }
+      photos = [...photos, ...newPhotos];
+    }
+    await updateDoc(doc(db, 'restaurants', currentRestaurant.id), { photoUrl, photos, updatedAt: serverTimestamp() });
+    currentRestaurant = { ...currentRestaurant, photoUrl, photos };
+    renderRestaurantHero();
+    renderPhotos();
+    closeModal('photoModal');
+    showToast('✅ Fotoğraflar yüklendi!');
+  };
+
+  // ── GENEL ──
+  window.ownerLogin = async () => {
+    try { await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value, document.getElementById('loginPassword').value); }
+    catch (e) { showError('Hatalı e-posta veya şifre'); }
+  };
+  window.ownerLogout = async () => await signOut(auth);
+
+  window.showTab = (tabId, btn) => {
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  };
+
+  window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+
+  window.openInfoModal = () => {
+    const r = currentRestaurant;
+    document.getElementById('i-distance').value = r.distance||'';
+    document.getElementById('i-time').value = r.time||'';
+    document.getElementById('i-price').value = r.price||'';
+    document.getElementById('i-phone').value = r.phone||'';
+    document.getElementById('i-address').value = r.address||'';
+    document.getElementById('i-website').value = r.website||'';
+    document.getElementById('i-tags').value = (r.tags||[]).join(', ');
+    document.getElementById('i-isOpen').value = r.isOpen ? 'true' : 'false';
+    document.getElementById('i-openTime').value = r.openTime || '09:00';
+    document.getElementById('i-closeTime').value = r.closeTime || '22:00';
+    document.querySelectorAll('#r-diet-wrap input').forEach(el => { el.checked = (r.diets||[]).includes(el.value); });
+    document.getElementById('infoModal').classList.add('open');
+  };
+
+  window.saveInfo = async () => {
+    const diets = Array.from(document.querySelectorAll('#r-diet-wrap input:checked')).map(el => el.value);
+    const data = {
+      distance: document.getElementById('i-distance').value, time: document.getElementById('i-time').value,
+      price: document.getElementById('i-price').value, phone: document.getElementById('i-phone').value,
+      address: document.getElementById('i-address').value, website: document.getElementById('i-website').value,
+      tags: document.getElementById('i-tags').value.split(',').map(t=>t.trim()).filter(Boolean),
+      isOpen: document.getElementById('i-isOpen').value === 'true',
+      openTime: document.getElementById('i-openTime').value || '09:00',
+      closeTime: document.getElementById('i-closeTime').value || '22:00',
+      diets, updatedAt: serverTimestamp(),
+    };
+    await updateDoc(doc(db, 'restaurants', currentRestaurant.id), data);
+    currentRestaurant = { ...currentRestaurant, ...data };
+    renderRestaurantHero();
+    renderInfoContent();
+    closeModal('infoModal');
+    showToast('✅ Bilgiler güncellendi!');
+  };
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>
